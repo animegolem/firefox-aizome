@@ -1,0 +1,14 @@
+/* New tab and home, in Aizome Night. */
+@-moz-document url("about:newtab"), url("about:home") {
+  :root {
+    color-scheme: dark !important;
+    --background-color-canvas: #1a1b26 !important;
+    --newtab-background-color: #1a1b26 !important;
+    --newtab-background-color-secondary: #222436 !important;
+    --newtab-text-primary-color: #c0caf5 !important;
+    --newtab-text-secondary-color: #a9b1d6 !important;
+    --border-radius-medium: 0px !important;
+    --border-radius-large: 0px !important;
+  }
+  html, body { background: #1a1b26 !important; }
+}

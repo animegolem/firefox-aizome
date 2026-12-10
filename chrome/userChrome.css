@@ -1,0 +1,146 @@
+/* Firefox in Aizome's clothes: Night, amber focus.
+ * Colours and metrics are from Aizome's aizome-theme crate (NIGHT).
+ * Written against Firefox 161 (Nova, vertical tabs).
+ * Install: scripts/firefox-aizome.sh, then restart Firefox. */
+
+@font-face { font-family: "Archivo"; src: url("Archivo-VF.ttf"); font-weight: 100 900; font-stretch: 62% 125%; }
+
+:root {
+  /* To follow another Aizome focus colour, change this line:
+   * cyan #7dcfff, rose #f7768e, lime #9ece6a */
+  --az-focus: #e0af68;
+  --az-surface: #1a1b26;
+  --az-chrome: #222436;
+  --az-raised: #2a2e44;
+  --az-sunk: #16161e;
+  --az-line: #2f334d;
+  --az-line2: #3b4261;
+  --az-edge: #0b0c12;
+  --az-text: #c0caf5;
+  --az-text2: #a9b1d6;
+  --az-text3: #939aba;
+  --az-sel: #3d59a1;
+  --az-on-sel: #eef1ff;
+
+  color-scheme: dark !important;
+
+  /* Square corners */
+  --border-radius-xsmall: 0 !important;
+  --border-radius-small: 0 !important;
+  --border-radius-medium: 0px !important;
+  --border-radius-large: 0px !important;
+  --border-radius-xlarge: 0px !important;
+  --button-border-radius: 0px !important;
+  --toolbarbutton-border-radius: 0px !important;
+  --tab-border-radius: 0px !important;
+  --popup-border-radius: 0px !important;
+  --panel-border-radius: 0px !important;
+  --panel-menuitem-border-radius: 0px !important;
+  --menuitem-border-radius: 0px !important;
+  --urlbar-border-radius: 0px !important;
+  --urlbar-inner-border-radius: 0px !important;
+  --urlbarview-border-radius: 0px !important;
+  --urlbarview-row-border-radius: 0px !important;
+  --content-area-start-radius: 0px !important;
+
+  /* Base */
+  --background-color-canvas: var(--az-surface) !important;
+  --background-color-box: var(--az-raised) !important;
+  --text-color: var(--az-text) !important;
+  --text-color-deemphasized: var(--az-text3) !important;
+  --border-color: var(--az-line2) !important;
+  --color-accent-primary: var(--az-focus) !important;
+  --focus-outline-color: var(--az-focus) !important;
+  --chrome-content-separator-color: var(--az-edge) !important;
+  --tabs-navbar-separator-color: var(--az-edge) !important;
+
+  /* Window chrome */
+  --toolbox-background-color: var(--az-chrome) !important;
+  --toolbox-background-color-inactive: var(--az-chrome) !important;
+  --toolbox-background-gradient: none !important;
+  --toolbox-background-image: none !important;
+  --toolbox-text-color: var(--az-text) !important;
+  --toolbox-text-color-inactive: var(--az-text2) !important;
+  --toolbar-background-color: var(--az-chrome) !important;
+  --toolbar-text-color: var(--az-text) !important;
+  --toolbarbutton-icon-fill: var(--az-text2) !important;
+  --toolbarbutton-icon-fill-attention: var(--az-focus) !important;
+  --toolbarbutton-background-color-hover: var(--az-raised) !important;
+  --toolbarbutton-background-color-active: var(--az-sel) !important;
+
+  /* Address bar: a well */
+  --toolbar-field-background-color: var(--az-sunk) !important;
+  --toolbar-field-background-color-focus: var(--az-sunk) !important;
+  --toolbar-field-text-color: var(--az-text) !important;
+  --toolbar-field-text-color-focus: var(--az-text) !important;
+  --toolbar-field-border-color: var(--az-line2) !important;
+  --toolbar-field-border-color-focus: var(--az-focus) !important;
+  --urlbarview-background-color-selected: var(--az-sel) !important;
+  --urlbarview-text-color-selected: var(--az-on-sel) !important;
+  --urlbarview-text-color-action: #7aa2f7 !important;
+
+  /* Tabs and sidebar */
+  --tab-background-color-hover: var(--az-raised) !important;
+  --tab-background-color-selected: var(--az-surface) !important;
+  --tab-text-color-selected: var(--az-text) !important;
+  --tab-border-color-selected: transparent !important;
+  --tab-border-color-hover: transparent !important;
+  --tab-box-shadow-selected: none !important;
+  --sidebar-background-color: var(--az-chrome) !important;
+  --sidebar-text-color: var(--az-text) !important;
+  --sidebar-border-color: var(--az-edge) !important;
+}
+
+/* Vertical tabs: 28px rows */
+#tabbrowser-tabs[orient="vertical"] {
+  --tab-min-height: 28px !important;
+  --tab-margin-block: 1px !important;
+}
+
+/* Type */
+:root, #navigator-toolbox, #sidebar-main, #urlbar, panel, menupopup, tooltip {
+  font-family: "Archivo", sans-serif !important;
+  font-stretch: 87.5% !important;
+}
+
+/* The selected tab: 3px focus bar, as the Deskbar marks its window */
+.tab-background:is([selected], [multiselected]) {
+  background: var(--az-surface) !important;
+  outline: none !important;
+  box-shadow: inset 3px 0 0 var(--az-focus) !important;
+}
+.tabbrowser-tab[selected] .tab-label { font-weight: 650 !important; }
+.tabbrowser-tab:not([selected]) .tab-label { color: var(--az-text2) !important; }
+
+/* Edges */
+#nav-bar {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 7%) !important;
+}
+.urlbar-background { box-shadow: none !important; }
+
+/* Menus and panels: raised, dark edge, hard shadow, indigo rows */
+panel, menupopup {
+  --panel-background-color: var(--az-raised) !important;
+  --panel-text-color: var(--az-text) !important;
+  --panel-border-color: var(--az-edge) !important;
+  --panel-separator-color: var(--az-line2) !important;
+  --panel-box-shadow: 3px 3px 0 rgb(0 0 0 / 50%) !important;
+}
+menupopup > :is(menuitem, menu)[_moz-menuactive]:not([disabled]),
+.subviewbutton:not([disabled]):hover {
+  background-color: var(--az-sel) !important;
+  color: var(--az-on-sel) !important;
+}
+tooltip {
+  background: var(--az-edge) !important;
+  color: var(--az-text) !important;
+  border: 1px solid var(--az-line2) !important;
+}
+
+/* No window buttons of Firefox's own: Aizome's tab has close and zoom. */
+.titlebar-buttonbox-container { display: none !important; }
+
+/* No seam round the vertical tabs: toolbar and sidebar are one piece. The
+ * page keeps the line along its top. */
+#sidebar-main, #sidebar-container, sidebar-main { border-inline: none !important; }
+#tabbrowser-tabpanels > :not(.split-view-panel) .browserContainer { border-inline: none !important; }
