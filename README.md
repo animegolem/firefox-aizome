@@ -72,3 +72,23 @@ The palette reaches Firefox's own windows and `about:` pages only. Web pages can
 | `chrome/userContent.css` | New Tab and Home |
 | `user.js` | The two preferences the theme needs |
 | `install.sh` | Copies all of it into a profile |
+
+## From a Nix flake
+
+The repository is plain files, so a flake takes it as a source and runs the script:
+
+```nix
+inputs.firefox-aizome = { url = "github:animegolem/firefox-aizome"; flake = false; };
+```
+
+```nix
+# NixOS: on every switch and login, for a Flatpak Firefox.
+system.userActivationScripts.firefoxAizome.text = ''
+  PATH=${lib.makeBinPath [ pkgs.coreutils pkgs.gnused pkgs.gnugrep pkgs.fontconfig ]}:$PATH \
+    ${pkgs.bash}/bin/bash ${firefox-aizome}/install.sh || true
+'';
+```
+
+## Licence
+
+MIT. The colours are Aizome's, from [Sekka](https://github.com/bitemyapp/sekka).
