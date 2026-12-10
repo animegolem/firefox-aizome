@@ -1,0 +1,49 @@
+/* Aizome's palette: Night, amber focus.
+ *
+ * This is the `Palette` struct of Aizome's aizome-theme crate, field for
+ * field and in the struct's order. The field `bevel_hi` is `--az-bevel-hi`,
+ * and a colour is `#rrggbb` or `#rrggbbaa`, the form `Rgba::parse` reads.
+ * `--az-color-scheme` is the one line that isn't a field: `dark` or `light`,
+ * from `Palette::is_dark()`.
+ *
+ * No other file in the theme names a colour. To follow another theme or
+ * focus colour, write this file again, whole; nothing else changes.
+ *
+ * The block reaches Firefox's own documents only (its windows and its
+ * about: pages), so no web page can read it.
+ */
+@-moz-document url-prefix("chrome:"), regexp("about:(?!blank|srcdoc).*") {
+  :root {
+    --az-color-scheme: dark;
+    --az-bar: #1c1e2c;
+    --az-surface: #1a1b26;
+    --az-chrome: #222436;
+    --az-raised: #2a2e44;
+    --az-sunk: #16161e;
+    --az-line: #2f334d;
+    --az-line2: #3b4261;
+    --az-bevel-hi: #ffffff12;
+    --az-bevel-lo: #0b0c12;
+    --az-slab: #00000080;
+    --az-text: #c0caf5;
+    --az-text2: #a9b1d6;
+    --az-text3: #939aba;
+    --az-faint: #565f89;
+    --az-tab-idle: #2f334d;
+    --az-tab-idle-text: #a9b1d6;
+    --az-selection: #3d59a1;
+    --az-on-selection: #eef1ff;
+    --az-menu-title: #0b0c12;
+    --az-on-menu-title: #c0caf5;
+    --az-desktop-label: #0a0a109e;
+    --az-focus: #e0af68;
+    --az-on-focus: #1a1b26;
+    --az-blue: #7aa2f7;
+    --az-cyan: #7dcfff;
+    --az-green: #9ece6a;
+    --az-red: #f7768e;
+    --az-violet: #bb9af7;
+    --az-amber: #e0af68;
+    --az-desktop: #16161e;
+  }
+}

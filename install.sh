@@ -1,20 +1,65 @@
 #!/usr/bin/env bash
-# Copy the Aizome theme into the Flatpak Firefox's active profile (titan).
-# Copied, not stowed: the sandbox can't follow links into this repository.
-# Run again after editing nix/hosts/titan/firefox/, then restart Firefox.
+# Install the Aizome theme into a Firefox profile, then restart Firefox.
+#
+#   ./install.sh                  the default profile of the Firefox found
+#   ./install.sh --profile DIR    this profile
+#
+# The files are copied, not linked: a Flatpak Firefox can't follow links out
+# of its sandbox. Run it again after editing the theme.
 set -euo pipefail
-src="$(cd "$(dirname "$0")/.." && pwd)/nix/hosts/titan/firefox"
-base="$HOME/.var/app/org.mozilla.firefox/config/mozilla/firefox"
-profile="$base/$(sed -n 's/^Default=//p' "$base/installs.ini" | head -1)"
-[ -f "$profile/prefs.js" ] || { echo "No Firefox profile at $profile" >&2; exit 1; }
+
+here="$(cd "$(dirname "$0")" && pwd)"
+profile=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --profile) profile="${2:?--profile needs a directory}"; shift 2 ;;
+    -h|--help) sed -n '2,8s/^# \{0,1\}//p' "$0"; exit 0 ;;
+    *) echo "install.sh: unknown argument: $1" >&2; exit 2 ;;
+  esac
+done
+
+# Where Firefox keeps profiles: Flatpak, then the distribution's own, then Snap.
+if [ -z "$profile" ]; then
+  for base in \
+    "$HOME/.var/app/org.mozilla.firefox/config/mozilla/firefox" \
+    "$HOME/.var/app/org.mozilla.firefox/.mozilla/firefox" \
+    "${XDG_CONFIG_HOME:-$HOME/.config}/mozilla/firefox" \
+    "$HOME/.mozilla/firefox" \
+    "$HOME/snap/firefox/common/.mozilla/firefox"; do
+    [ -f "$base/installs.ini" ] || continue
+    name="$(sed -n 's/^Default=//p' "$base/installs.ini" | head -1)"
+    [ -n "$name" ] && [ -d "$base/$name" ] && { profile="$base/$name"; break; }
+  done
+fi
+[ -n "$profile" ] || { echo "No Firefox profile found; pass --profile DIR" >&2; exit 1; }
+[ -d "$profile" ] || { echo "No profile at $profile" >&2; exit 1; }
+
+# user.js: ours carries a marker. Someone else's is left alone.
 marker="// Aizome theme:"
 if [ -f "$profile/user.js" ] && ! grep -qF "$marker" "$profile/user.js"; then
-  echo "$profile/user.js is not ours; merge $src/user.js by hand" >&2; exit 1
+  echo "$profile/user.js is not ours; merge $here/user.js into it by hand" >&2; exit 1
 fi
+
+# A userChrome.css that isn't this theme is kept beside the new one.
 mkdir -p "$profile/chrome"
-install -m 644 "$src/userChrome.css" "$src/userContent.css" "$profile/chrome/"
-install -m 644 "$src/user.js" "$profile/user.js"
-# Aizome's interface font, which the sandbox doesn't see otherwise.
-font="$(fc-list | sed -n 's/^\([^:]*Archivo-VF\.ttf\):.*/\1/p' | head -1)"
-[ -z "$font" ] || install -m 644 "$font" "$profile/chrome/Archivo-VF.ttf"
+for f in userChrome.css userContent.css; do
+  old="$profile/chrome/$f"
+  if [ -f "$old" ] && ! grep -q "Aizome" "$old"; then
+    mv "$old" "$old.before-aizome"
+    echo "Kept your $f as $f.before-aizome"
+  fi
+done
+
+install -m 644 "$here"/chrome/*.css "$profile/chrome/"
+install -m 644 "$here/user.js" "$profile/user.js"
+
+# Aizome's interface font, beside the theme: a sandboxed Firefox doesn't see
+# the system's fonts.
+font="$(fc-list 2>/dev/null | sed -n 's/^\([^:]*Archivo-VF\.ttf\):.*/\1/p' | head -1)"
+if [ -n "$font" ]; then
+  install -m 644 "$font" "$profile/chrome/Archivo-VF.ttf"
+elif [ ! -f "$profile/chrome/Archivo-VF.ttf" ]; then
+  echo "Archivo isn't installed; the theme falls back to the system's sans" >&2
+fi
+
 echo "Installed into $profile; restart Firefox."

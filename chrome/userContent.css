@@ -1,14 +1,16 @@
-/* New tab and home, in Aizome Night. */
+/* New tab and home, in Aizome's colours (aizome-palette.css). */
+@import url("aizome-palette.css");
+
 @-moz-document url("about:newtab"), url("about:home") {
   :root {
-    color-scheme: dark !important;
-    --background-color-canvas: #1a1b26 !important;
-    --newtab-background-color: #1a1b26 !important;
-    --newtab-background-color-secondary: #222436 !important;
-    --newtab-text-primary-color: #c0caf5 !important;
-    --newtab-text-secondary-color: #a9b1d6 !important;
+    color-scheme: var(--az-color-scheme) !important;
+    --background-color-canvas: var(--az-surface) !important;
+    --newtab-background-color: var(--az-surface) !important;
+    --newtab-background-color-secondary: var(--az-chrome) !important;
+    --newtab-text-primary-color: var(--az-text) !important;
+    --newtab-text-secondary-color: var(--az-text2) !important;
     --border-radius-medium: 0px !important;
     --border-radius-large: 0px !important;
   }
-  html, body { background: #1a1b26 !important; }
+  html, body { background: var(--az-surface) !important; }
 }

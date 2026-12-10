@@ -1,28 +1,21 @@
-/* Firefox in Aizome's clothes: Night, amber focus.
- * Colours and metrics are from Aizome's aizome-theme crate (NIGHT).
- * Written against Firefox 161 (Nova, vertical tabs).
- * Install: scripts/firefox-aizome.sh, then restart Firefox. */
+/* Firefox in Aizome's clothes.
+ *
+ * Every colour comes from aizome-palette.css, beside this file. Metrics and
+ * type are Aizome's own (the aizome-theme crate: metrics, typeface).
+ * Written against Firefox 162 (Nova) with vertical tabs.
+ * Install: ./install.sh, then restart Firefox. */
+
+@import url("aizome-palette.css");
 
 @font-face { font-family: "Archivo"; src: url("Archivo-VF.ttf"); font-weight: 100 900; font-stretch: 62% 125%; }
 
 :root {
-  /* To follow another Aizome focus colour, change this line:
-   * cyan #7dcfff, rose #f7768e, lime #9ece6a */
-  --az-focus: #e0af68;
-  --az-surface: #1a1b26;
-  --az-chrome: #222436;
-  --az-raised: #2a2e44;
-  --az-sunk: #16161e;
-  --az-line: #2f334d;
-  --az-line2: #3b4261;
-  --az-edge: #0b0c12;
-  --az-text: #c0caf5;
-  --az-text2: #a9b1d6;
-  --az-text3: #939aba;
-  --az-sel: #3d59a1;
-  --az-on-sel: #eef1ff;
+  /* The two lines Firefox draws that Aizome has no rule for. Each takes a
+   * palette colour; change the pick here. */
+  --ff-toolbar-edge: var(--az-bevel-lo);  /* under the lowest toolbar */
+  --ff-pipe: var(--az-line);              /* between the tabs and the sidebar's tools */
 
-  color-scheme: dark !important;
+  color-scheme: var(--az-color-scheme) !important;
 
   /* Square corners */
   --border-radius-xsmall: 0 !important;
@@ -51,8 +44,8 @@
   --border-color: var(--az-line2) !important;
   --color-accent-primary: var(--az-focus) !important;
   --focus-outline-color: var(--az-focus) !important;
-  --chrome-content-separator-color: var(--az-edge) !important;
-  --tabs-navbar-separator-color: var(--az-edge) !important;
+  --chrome-content-separator-color: var(--az-bevel-lo) !important;
+  --tabs-navbar-separator-color: var(--az-bevel-lo) !important;
 
   /* Window chrome */
   --toolbox-background-color: var(--az-chrome) !important;
@@ -60,13 +53,16 @@
   --toolbox-background-gradient: none !important;
   --toolbox-background-image: none !important;
   --toolbox-text-color: var(--az-text) !important;
-  --toolbox-text-color-inactive: var(--az-text2) !important;
+  /* A window without focus keeps its toolbar as it was, as Aizome's own do:
+   * the tab and the rail are what change. */
+  --toolbox-text-color-inactive: var(--az-text) !important;
+  --inactive-titlebar-opacity: 1 !important;
   --toolbar-background-color: var(--az-chrome) !important;
   --toolbar-text-color: var(--az-text) !important;
   --toolbarbutton-icon-fill: var(--az-text2) !important;
   --toolbarbutton-icon-fill-attention: var(--az-focus) !important;
   --toolbarbutton-background-color-hover: var(--az-raised) !important;
-  --toolbarbutton-background-color-active: var(--az-sel) !important;
+  --toolbarbutton-background-color-active: var(--az-selection) !important;
 
   /* Address bar: a well */
   --toolbar-field-background-color: var(--az-sunk) !important;
@@ -75,9 +71,9 @@
   --toolbar-field-text-color-focus: var(--az-text) !important;
   --toolbar-field-border-color: var(--az-line2) !important;
   --toolbar-field-border-color-focus: var(--az-focus) !important;
-  --urlbarview-background-color-selected: var(--az-sel) !important;
-  --urlbarview-text-color-selected: var(--az-on-sel) !important;
-  --urlbarview-text-color-action: #7aa2f7 !important;
+  --urlbarview-background-color-selected: var(--az-selection) !important;
+  --urlbarview-text-color-selected: var(--az-on-selection) !important;
+  --urlbarview-text-color-action: var(--az-blue) !important;
 
   /* Tabs and sidebar */
   --tab-background-color-hover: var(--az-raised) !important;
@@ -88,7 +84,7 @@
   --tab-box-shadow-selected: none !important;
   --sidebar-background-color: var(--az-chrome) !important;
   --sidebar-text-color: var(--az-text) !important;
-  --sidebar-border-color: var(--az-edge) !important;
+  --sidebar-border-color: var(--az-bevel-lo) !important;
 }
 
 /* Vertical tabs: 28px rows */
@@ -103,6 +99,43 @@
   font-stretch: 87.5% !important;
 }
 
+/* The window's frame. Firefox decorates itself, so Aizome gives it a tab and
+ * no frame; these are the parts of the frame Firefox can draw. */
+
+/* Square window corners: GTK rounds them to its own theme's radius. */
+:root[customtitlebar] body,
+:root[customtitlebar] dialog::backdrop { border-radius: 0 !important; }
+
+/* The rail: 2px along the top (FOCUS_RAIL). The focus colour on the focused
+ * window; on any other, the idle tab's colour under a 1px highlight. */
+#navigator-toolbox {
+  padding-top: 2px !important;
+  box-shadow: inset 0 2px 0 var(--az-focus) !important;
+}
+#navigator-toolbox:-moz-window-inactive {
+  box-shadow: inset 0 1px 0 var(--az-bevel-hi), inset 0 2px 0 var(--az-tab-idle) !important;
+}
+
+/* The dark edge a toolbar ends on, under whichever of Firefox's toolbars is
+ * lowest. It runs the window's width, so the page gives up its own top line
+ * and the seam round the vertical tabs: toolbar and sidebar are one piece. */
+#navigator-toolbox { border-bottom: 1px solid var(--ff-toolbar-edge) !important; }
+#tabbrowser-tabpanels > :not(.split-view-panel) .browserContainer { border: none !important; }
+#sidebar-main, #sidebar-container, sidebar-main { border-inline: none !important; }
+
+/* The 1px highlight a toolbar starts on. */
+#nav-bar { box-shadow: inset 0 1px 0 var(--az-bevel-hi) !important; }
+.urlbar-background { box-shadow: none !important; }
+
+/* A pipe between the tabs and the sidebar's tools, edge to edge. It is
+ * Firefox's own splitter, and still drags to resize the tools. */
+#sidebar-tools-and-extensions-splitter {
+  margin-inline: 0 !important;
+  border-top: 1px solid var(--ff-pipe) !important;
+  background-image: none !important;
+}
+#sidebar-tools-and-extensions-splitter:hover { border-top-color: transparent !important; }
+
 /* The selected tab: 3px focus bar, as the Deskbar marks its window */
 .tab-background:is([selected], [multiselected]) {
   background: var(--az-surface) !important;
@@ -112,35 +145,24 @@
 .tabbrowser-tab[selected] .tab-label { font-weight: 650 !important; }
 .tabbrowser-tab:not([selected]) .tab-label { color: var(--az-text2) !important; }
 
-/* Edges */
-#nav-bar {
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 7%) !important;
-}
-.urlbar-background { box-shadow: none !important; }
-
 /* Menus and panels: raised, dark edge, hard shadow, indigo rows */
 panel, menupopup {
   --panel-background-color: var(--az-raised) !important;
   --panel-text-color: var(--az-text) !important;
-  --panel-border-color: var(--az-edge) !important;
+  --panel-border-color: var(--az-bevel-lo) !important;
   --panel-separator-color: var(--az-line2) !important;
-  --panel-box-shadow: 3px 3px 0 rgb(0 0 0 / 50%) !important;
+  --panel-box-shadow: 3px 3px 0 var(--az-slab) !important;
 }
 menupopup > :is(menuitem, menu)[_moz-menuactive]:not([disabled]),
 .subviewbutton:not([disabled]):hover {
-  background-color: var(--az-sel) !important;
-  color: var(--az-on-sel) !important;
+  background-color: var(--az-selection) !important;
+  color: var(--az-on-selection) !important;
 }
 tooltip {
-  background: var(--az-edge) !important;
+  background: var(--az-bevel-lo) !important;
   color: var(--az-text) !important;
   border: 1px solid var(--az-line2) !important;
 }
 
 /* No window buttons of Firefox's own: Aizome's tab has close and zoom. */
 .titlebar-buttonbox-container { display: none !important; }
-
-/* No seam round the vertical tabs: toolbar and sidebar are one piece. The
- * page keeps the line along its top. */
-#sidebar-main, #sidebar-container, sidebar-main { border-inline: none !important; }
-#tabbrowser-tabpanels > :not(.split-view-panel) .browserContainer { border-inline: none !important; }
